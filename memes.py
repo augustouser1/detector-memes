@@ -29,6 +29,7 @@ INDICES_CANAL = {
     "olhos_testa": [0, 1, 2],
     "boca": [4, 5],
     "cabeca": [6, 7, 8],
+    "yaw": [7],
     "roll": [8],
     "lingua": [9, 10],
     "olhar": [11, 12],
@@ -465,6 +466,22 @@ def classificar_observacao(obs, catalogo, mu_neutro, limiar=0.52):
             ranking[nome] = 0.0
             continue
 
+        # Trava física para expressões de olhos arregalados de frente (ex: shifu):
+        # exige olhos realmente mais abertos que o neutro, boca fechada e rosto frontal
+        if "rosto" in canais and (
+            dados["vetor"][0] > MU_PADRAO[0] + 0.01
+            and dados["vetor"][1] > MU_PADRAO[1] + 0.01
+        ):
+            olhos_arregalados = (
+                (x_raw[0] - mu_neutro[0]) > 0.004
+                and (x_raw[1] - mu_neutro[1]) > 0.003
+            )
+            boca_fechada = x_raw[4] < 0.05
+            rosto_frontal = abs(obs["info"]["yaw"]) < 20.0
+            if not (olhos_arregalados and boca_fechada and rosto_frontal):
+                ranking[nome] = 0.0
+                continue
+
         idxs = _mascara_indices(canais)
         std_sub = STD_PADRAO[idxs]
 
@@ -500,7 +517,7 @@ def classificar_observacao(obs, catalogo, mu_neutro, limiar=0.52):
 
 
 class DisparadorMemes:
-    def __init__(self, segura=0.25, cooldown=2.0, tolerancia=0.25):
+    def __init__(self, segura=0.25, cooldown=5.0, tolerancia=0.25):
         self.segura = segura
         self.cooldown = cooldown
         self.tolerancia = tolerancia
@@ -508,10 +525,11 @@ class DisparadorMemes:
         self.desde = 0.0
         self.ultimo_visto = -999.0
         self.liberado = True
-        self.ultimo_disparo = {}
+        self.ultimo_disparo_geral = -999.0
 
     def atualizar(self, meme, agora):
-        if meme is not None:
+        presente_agora = meme is not None
+        if presente_agora:
             self.ultimo_visto = agora
         elif self.atual is not None and agora - self.ultimo_visto < self.tolerancia:
             meme = self.atual
@@ -521,15 +539,15 @@ class DisparadorMemes:
             self.desde = agora
             self.liberado = True
 
-        if meme is None or not self.liberado:
+        if not presente_agora or meme is None or not self.liberado:
             return None
         if agora - self.desde < self.segura:
             return None
-        if agora - self.ultimo_disparo.get(meme, -999.0) < self.cooldown:
+        if agora - self.ultimo_disparo_geral < self.cooldown:
             return None
 
         self.liberado = False
-        self.ultimo_disparo[meme] = agora
+        self.ultimo_disparo_geral = agora
         return meme
 
 

@@ -84,7 +84,7 @@ def parse_args():
     p.add_argument("--limiar", type=float, default=0.52, help="confiança mínima (padrão 0.52)")
     p.add_argument("--janela", type=int, default=4, help="janela da média móvel em frames (padrão 4)")
     p.add_argument("--segura", type=float, default=0.25, help="tempo sustentando a pose (padrão 0.25s)")
-    p.add_argument("--cooldown", type=float, default=2.0, help="intervalo entre disparos (padrão 2.0s)")
+    p.add_argument("--cooldown", type=float, default=5.0, help="intervalo entre disparos (padrão 5.0s)")
     p.add_argument("--duracao", type=float, default=2.2, help="duração do meme na tela (padrão 2.2s)")
     p.add_argument("--log", type=str, default=None, help="arquivo CSV de saída")
     return p.parse_args()
