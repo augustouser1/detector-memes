@@ -24,7 +24,12 @@ EXTENSOES_IMG = (".png", ".jpg", ".jpeg", ".webp")
 
 INDICES_CANAL = {
     "rosto": [0, 1, 2, 3, 4, 5],
+    "olhos": [0, 1],
+    "sobrancelha": [2, 3],
+    "olhos_testa": [0, 1, 2],
+    "boca": [4, 5],
     "cabeca": [6, 7, 8],
+    "roll": [8],
     "lingua": [9, 10],
     "olhar": [11, 12],
     "mao": [13, 14, 15, 16, 17, 18, 19, 20],
@@ -47,7 +52,7 @@ LABIOS_INTERNOS = [
 ]
 
 MU_PADRAO = np.array([
-    0.22, 0.22, 0.42, 0.28, 0.03, 0.68,
+    0.125, 0.125, 0.38, 0.26, 0.02, 0.64,
     0.0, 0.0, 0.0,
     0.0, 0.0,
     0.0, 0.0,
@@ -55,10 +60,10 @@ MU_PADRAO = np.array([
 ], dtype=np.float64)
 
 STD_PADRAO = np.array([
-    0.035, 0.035, 0.035, 0.03, 0.03, 0.045,
+    0.030, 0.030, 0.030, 0.03, 0.03, 0.045,
     0.25, 0.25, 0.20,
-    0.15, 0.35,
-    0.28, 0.28,
+    0.12, 0.35,
+    0.25, 0.25,
     0.20, 0.25, 0.25, 0.25, 0.25, 0.22, 0.08, 0.15
 ], dtype=np.float64)
 
@@ -176,7 +181,7 @@ def estimar_pose_cabeca(lm, w, h):
 
 def extrair_lingua_hsv(frame_bgr, lm, w, h, boca_aberta_norm):
     # Exige boca realmente aberta (>= 0.12) para não confundir sorriso com língua
-    if frame_bgr is None or boca_aberta_norm < 0.12:
+    if frame_bgr is None or boca_aberta_norm < 0.08:
         return 0.0, 0.0
 
     pts = np.array(
@@ -205,7 +210,7 @@ def extrair_lingua_hsv(frame_bgr, lm, w, h, boca_aberta_norm):
 
     eh_lingua = ((H <= 16) | (H >= 160)) & (S >= 70) & (V >= 85) & ((R - G) >= 22) & ((R - B) >= 22)
     prop = float(np.mean(eh_lingua))
-    ativa = 1.0 if prop >= 0.30 else 0.0
+    ativa = 1.0 if prop >= 0.16 else 0.0
     return prop, ativa
 
 

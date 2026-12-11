@@ -237,7 +237,7 @@ def main():
                         resumo = " | ".join(f"{k}:{int(v * 100)}%" for k, v in ranking.items())
                         texto(frame, resumo, (20, 86), 0.48, BRANCO, 1)
 
-                        texto(frame, "[+/-] Limiar | [C] Recalibrar neutro | [Q] Sair",
+                        texto(frame, "[+/-] Limiar | [C] Recalibrar | [P] Capturar vetor | [Q] Sair",
                               (20, altura - 18), 0.48, AMARELO, 1)
                     else:
                         if agora - meme_inicio < 0.12:
@@ -256,6 +256,13 @@ def main():
                         args.limiar = min(0.95, round(args.limiar + 0.03, 2))
                     elif tecla in (ord("-"), ord("_")):
                         args.limiar = max(0.15, round(args.limiar - 0.03, 2))
+                    elif tecla == ord("p"):
+                        v = [round(float(x), 4) for x in obs["vetor"]]
+                        inf = obs["info"]
+                        print("\n=== CAPTURA DE VETOR (cole para calibrar) ===")
+                        print(f"olho_e={v[0]} olho_d={v[1]} sobr_dist={v[2]} sobr_alt={v[3]} boca_ab={v[4]} boca_larg={v[5]}")
+                        print(f"pitch={inf['pitch']:.1f} yaw={inf['yaw']:.1f} roll={inf['roll']:.1f} lingua_prop={v[9]} iris_x={v[11]} iris_y={v[12]}")
+                        print("vetor =", v)
     finally:
         cap.release()
         cv2.destroyAllWindows()

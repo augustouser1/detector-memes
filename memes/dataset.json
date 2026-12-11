@@ -1,17 +1,18 @@
 {
   "classes": {
     "shifu": {
-      "descricao": "Mestre Shifu: olhos arregalados e sobrancelhas franzidas",
+      "descricao": "Mestre Shifu: olhos abertos/arregalados e sobrancelhas franzidas",
       "canais": [
-        "rosto"
+        "olhos_testa",
+        "sobrancelha"
       ],
       "vetor": [
-        0.31,
-        0.31,
-        0.34,
-        0.23,
+        0.155,
+        0.155,
+        0.335,
+        0.225,
         0.02,
-        0.66,
+        0.64,
         0,
         0,
         0,
@@ -30,24 +31,23 @@
       ]
     },
     "bart": {
-      "descricao": "Bart realista: olhar forte para o lado com boca fechada",
+      "descricao": "Bart realista: olhar forte para o lado",
       "canais": [
-        "rosto",
         "olhar"
       ],
       "vetor": [
-        0.22,
-        0.22,
-        0.42,
-        0.28,
-        0.025,
-        0.72,
+        0.125,
+        0.125,
+        0.38,
+        0.26,
+        0.02,
+        0.64,
         0,
         0,
         0,
         0,
         0,
-        0.95,
+        0.58,
         0,
         1.25,
         1.85,
@@ -60,23 +60,22 @@
       ]
     },
     "reze": {
-      "descricao": "Reze: cabeca inclinada, boca entreaberta e lingua para fora",
+      "descricao": "Reze: boca entreaberta/contraida e lingua para fora",
       "canais": [
-        "rosto",
-        "cabeca",
+        "boca",
         "lingua"
       ],
       "vetor": [
-        0.22,
-        0.22,
-        0.42,
-        0.29,
-        0.25,
-        0.65,
+        0.125,
+        0.125,
+        0.38,
+        0.26,
+        0.11,
+        0.49,
         0,
         0,
-        0.55,
-        0.45,
+        0,
+        0.22,
         1,
         0,
         0,
@@ -91,17 +90,18 @@
       ]
     },
     "speed": {
-      "descricao": "IShowSpeed: olhos bem apertados/fechados, sobrancelhas baixas e boca contraida segurando o riso",
+      "descricao": "IShowSpeed: olhos bem fechados e boca contraida",
       "canais": [
-        "rosto"
+        "olhos",
+        "boca"
       ],
       "vetor": [
-        0.12,
-        0.12,
-        0.4,
-        0.24,
-        0.02,
-        0.64,
+        0.028,
+        0.028,
+        0.38,
+        0.26,
+        0.005,
+        0.48,
         0,
         0,
         0,
