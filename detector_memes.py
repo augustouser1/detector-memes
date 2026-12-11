@@ -55,7 +55,7 @@ def desenhar_malha(frame, res_rosto, res_maos, cor_caixa=CIANO):
                 mp_drawing.DrawingSpec(color=VERDE, thickness=1, circle_radius=1),
             )
 
-    if res_maos.multi_hand_landmarks:
+    if res_maos and res_maos.multi_hand_landmarks:
         for hand_lm in res_maos.multi_hand_landmarks:
             mp_drawing.draw_landmarks(
                 frame, hand_lm, mp_hands.HAND_CONNECTIONS,
@@ -104,6 +104,7 @@ def main():
         raise SystemExit("Coloque suas imagens na pasta memes/ e tente novamente.")
 
     nomes_memes = list(catalogo.keys())
+    precisa_maos = any("mao" in item["canais"] for item in catalogo.values())
 
     arquivo_log, escritor = None, None
     if args.log:
@@ -120,8 +121,8 @@ def main():
 
     amostras_neutro = []
     mu_neutro = memes.MU_PADRAO.copy()
-    calibrando_ate = 0.0 if usando_arquivo else (time.time() + 1.5)
-    calibrado = usando_arquivo
+    calibrando_ate = 1.5 if usando_arquivo else (time.time() + 1.5)
+    calibrado = False
 
     meme_atual = None
     meme_inicio = 0.0
@@ -157,15 +158,17 @@ def main():
 
                 rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
                 res_rosto = detector_rosto.process(rgb)
-                res_maos = detector_maos.process(rgb)
+                res_maos = detector_maos.process(rgb) if precisa_maos else None
 
                 face_lm = res_rosto.multi_face_landmarks[0] if res_rosto.multi_face_landmarks else None
+                maos_lm = res_maos.multi_hand_landmarks if res_maos else None
                 obs_bruta = memes.extrair_observacao(
-                    face_lm, res_maos.multi_hand_landmarks, largura, altura, frame_bgr=frame
+                    face_lm, maos_lm, largura, altura, frame_bgr=frame
                 )
 
                 # Auto-calibração silenciosa do neutro nos primeiros 1.5s
-                if not calibrado and tempo_real < calibrando_ate:
+                tempo_calib = agora if usando_arquivo else tempo_real
+                if not calibrado and tempo_calib < calibrando_ate:
                     if obs_bruta["tem_rosto"]:
                         amostras_neutro.append(obs_bruta["vetor"])
                     if not args.headless:
